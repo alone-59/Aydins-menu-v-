@@ -1,0 +1,697 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- SETTINGS
+local Settings = {
+	AimAssist = true,
+	AutoFire = false,
+	PlayerHighlight = true,
+	NameESP = true,
+	HealthESP = true,
+	WeaponESP = true,
+	TeamCheck = true,
+	AimStrength = 0.08
+}
+
+-- IN GAME CHECK
+local function isInMatch(targetPlayer)
+	return targetPlayer:GetAttribute("InGame") == true
+end
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "AydinsHub"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+-- OPEN BUTTON
+local openButton = Instance.new("TextButton")
+openButton.Size = UDim2.new(0,100,0,35)
+openButton.Position = UDim2.new(0.02,0,0.2,0)
+openButton.Text = "Open Hub"
+openButton.Visible = false
+openButton.Parent = gui
+openButton.BackgroundColor3 = Color3.fromRGB(20,20,20)
+openButton.TextColor3 = Color3.new(1,1,1)
+openButton.TextScaled = true
+openButton.Font = Enum.Font.GothamBold
+
+Instance.new("UICorner", openButton).CornerRadius =
+	UDim.new(0,10)
+
+-- MAIN MENU
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,250,0,340)
+frame.Position = UDim2.new(0.05,0,0.2,0)
+frame.BackgroundColor3 = Color3.fromRGB(12,12,12)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+Instance.new("UICorner", frame).CornerRadius =
+	UDim.new(0,12)
+
+local stroke = Instance.new("UIStroke")
+stroke.Color = Color3.fromRGB(170,0,0)
+stroke.Thickness = 2
+stroke.Parent = frame
+
+-- TITLE BAR
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1,0,0,45)
+titleBar.BackgroundColor3 = Color3.fromRGB(20,20,20)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(0.75,0,1,0)
+title.BackgroundTransparency = 1
+title.Text = "Aydins Hub"
+title.TextScaled = true
+title.Font = Enum.Font.GothamBold
+title.TextColor3 = Color3.new(1,1,1)
+title.Parent = titleBar
+
+-- CLOSE BUTTON
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.new(0,35,0,35)
+closeButton.Position = UDim2.new(1,-40,0,5)
+closeButton.Text = "X"
+closeButton.BackgroundColor3 =
+	Color3.fromRGB(120,0,0)
+closeButton.TextColor3 =
+	Color3.new(1,1,1)
+closeButton.TextScaled = true
+closeButton.Font = Enum.Font.GothamBold
+closeButton.Parent = titleBar
+
+Instance.new("UICorner", closeButton).CornerRadius =
+	UDim.new(0,8)
+
+closeButton.MouseButton1Click:Connect(function()
+	frame.Visible = false
+	openButton.Visible = true
+end)
+
+openButton.MouseButton1Click:Connect(function()
+	frame.Visible = true
+	openButton.Visible = false
+end)
+
+-- DRAG MENU
+local dragging = false
+local dragStart
+local startPos
+
+titleBar.InputBegan:Connect(function(input)
+	if input.UserInputType ==
+		Enum.UserInputType.MouseButton1
+	or input.UserInputType ==
+		Enum.UserInputType.Touch then
+
+		dragging = true
+		dragStart = input.Position
+		startPos = frame.Position
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if dragging and (
+		input.UserInputType ==
+			Enum.UserInputType.MouseMovement
+		or input.UserInputType ==
+			Enum.UserInputType.Touch
+	) then
+
+		local delta =
+			input.Position - dragStart
+
+		frame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
+	end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType ==
+		Enum.UserInputType.MouseButton1
+	or input.UserInputType ==
+		Enum.UserInputType.Touch then
+		dragging = false
+	end
+end)
+
+-- TOGGLE CREATOR
+local function createToggle(
+	name,
+	settingName,
+	posY
+)
+	local button =
+		Instance.new("TextButton")
+
+	button.Size =
+		UDim2.new(0.84,0,0,32)
+
+	button.Position =
+		UDim2.new(0.08,0,0,posY)
+
+	button.BackgroundColor3 =
+		Color3.fromRGB(28,28,28)
+
+	button.TextColor3 =
+		Color3.new(1,1,1)
+
+	button.Font =
+		Enum.Font.GothamBold
+
+	button.TextScaled = true
+	button.Parent = frame
+
+	Instance.new("UICorner", button)
+		.CornerRadius =
+			UDim.new(0,8)
+
+	local function update()
+		button.Text =
+			name ..
+			": " ..
+			(Settings[settingName]
+				and "ON"
+				or "OFF")
+	end
+
+	update()
+
+	button.MouseButton1Click:Connect(
+		function()
+			Settings[settingName] =
+				not Settings[
+					settingName
+				]
+
+			update()
+		end
+	)
+
+	return button
+end
+
+-- TOGGLES
+createToggle(
+	"Aim Assist",
+	"AimAssist",
+	0.18
+)
+
+createToggle(
+	"Auto Fire",
+	"AutoFire",
+	0.28
+)
+
+createToggle(
+	"Highlight",
+	"PlayerHighlight",
+	0.38
+)
+
+createToggle(
+	"Username",
+	"NameESP",
+	0.48
+)
+
+createToggle(
+	"Health Bar",
+	"HealthESP",
+	0.58
+)
+
+createToggle(
+	"Weapon",
+	"WeaponESP",
+	0.68
+)
+
+createToggle(
+	"Team Check",
+	"TeamCheck",
+	0.78
+)
+
+-- AIM LABEL
+local strengthLabel =
+	Instance.new("TextLabel")
+
+strengthLabel.Size =
+	UDim2.new(1,0,0,20)
+
+strengthLabel.Position =
+	UDim2.new(0,0,0.87,0)
+
+strengthLabel.BackgroundTransparency =
+	1
+
+strengthLabel.Text =
+	"Aim Strength: " ..
+	string.format(
+		"%.2f",
+		Settings.AimStrength
+	)
+
+strengthLabel.TextColor3 =
+	Color3.new(1,1,1)
+
+strengthLabel.Font =
+	Enum.Font.GothamBold
+
+strengthLabel.TextScaled = true
+strengthLabel.Parent = frame
+
+-- SLIDER
+local sliderBar =
+	Instance.new("Frame")
+
+sliderBar.Size =
+	UDim2.new(0.8,0,0,8)
+
+sliderBar.Position =
+	UDim2.new(0.1,0,0.94,0)
+
+sliderBar.BackgroundColor3 =
+	Color3.fromRGB(40,40,40)
+
+sliderBar.Parent = frame
+
+local knob =
+	Instance.new("TextButton")
+
+knob.Size =
+	UDim2.new(0,18,0,18)
+
+knob.Position =
+	UDim2.new(0.25,-9,0.5,-9)
+
+knob.BackgroundColor3 =
+	Color3.fromRGB(170,0,0)
+
+knob.Text = ""
+knob.Parent = sliderBar
+
+Instance.new("UICorner", knob)
+	.CornerRadius =
+		UDim.new(1,0)
+
+local draggingSlider = false
+
+knob.MouseButton1Down:Connect(function()
+	draggingSlider = true
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+	if input.UserInputType ==
+		Enum.UserInputType.MouseButton1
+	or input.UserInputType ==
+		Enum.UserInputType.Touch then
+		draggingSlider = false
+	end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+	if draggingSlider then
+		local percent =
+			math.clamp(
+				(input.Position.X
+				- sliderBar.AbsolutePosition.X)
+				/
+				sliderBar.AbsoluteSize.X,
+				0,
+				1
+			)
+
+		knob.Position =
+			UDim2.new(
+				percent,
+				-9,
+				0.5,
+				-9
+			)
+
+		Settings.AimStrength =
+			0.01 +
+			(percent * 0.29)
+
+		strengthLabel.Text =
+			"Aim Strength: " ..
+			string.format(
+				"%.2f",
+				Settings.AimStrength
+			)
+	end
+end)
+local RunService = game:GetService("RunService")
+
+local ESPObjects = {}
+
+-- TEAM / MATCH CHECK
+local function isEnemy(targetPlayer)
+	if targetPlayer == player then
+		return false
+	end
+
+	-- only during matches
+	if not isInMatch(player)
+	or not isInMatch(targetPlayer) then
+		return false
+	end
+
+	-- team handling
+	if Settings.TeamCheck
+	and player.Team
+	and targetPlayer.Team then
+		return player.Team ~= targetPlayer.Team
+	end
+
+	return true
+end
+
+-- GET EQUIPPED TOOL NAME
+local function getWeapon(character)
+	if not character then
+		return "No Weapon"
+	end
+
+	for _, item in ipairs(character:GetChildren()) do
+		if item:IsA("Tool") then
+			return item.Name
+		end
+	end
+
+	return "No Weapon"
+end
+
+-- CREATE PLAYER INFO TAG
+local function createPlayerInfo(targetPlayer)
+	if ESPObjects[targetPlayer] then
+		return
+	end
+
+	local character = targetPlayer.Character
+	if not character then
+		return
+	end
+
+	local head = character:FindFirstChild("Head")
+	local humanoid =
+		character:FindFirstChild("Humanoid")
+
+	if not head or not humanoid then
+		return
+	end
+
+	-- Billboard GUI above player
+	local billboard =
+		Instance.new("BillboardGui")
+
+	billboard.Name = "PlayerInfo"
+
+	billboard.Size =
+		UDim2.new(0,160,0,70)
+
+	billboard.StudsOffset =
+		Vector3.new(0,3,0)
+
+	billboard.AlwaysOnTop = true
+	billboard.Adornee = head
+	billboard.Parent = head
+
+	-- Username
+	local nameLabel =
+		Instance.new("TextLabel")
+
+	nameLabel.Size =
+		UDim2.new(1,0,0,20)
+
+	nameLabel.BackgroundTransparency = 1
+	nameLabel.TextScaled = true
+	nameLabel.Font =
+		Enum.Font.GothamBold
+
+	nameLabel.TextColor3 =
+		Color3.new(1,1,1)
+
+	nameLabel.TextStrokeTransparency = 0
+	nameLabel.Text = targetPlayer.Name
+	nameLabel.Parent = billboard
+
+	-- Health background
+	local healthBG =
+		Instance.new("Frame")
+
+	healthBG.Size =
+		UDim2.new(0.9,0,0,10)
+
+	healthBG.Position =
+		UDim2.new(0.05,0,0,25)
+
+	healthBG.BackgroundColor3 =
+		Color3.fromRGB(50,50,50)
+
+	healthBG.Parent = billboard
+
+	-- Health fill
+	local healthBar =
+		Instance.new("Frame")
+
+	healthBar.Size =
+		UDim2.new(1,0,1,0)
+
+	healthBar.BackgroundColor3 =
+		Color3.fromRGB(0,255,0)
+
+	healthBar.Parent = healthBG
+
+	-- Weapon label
+	local weaponLabel =
+		Instance.new("TextLabel")
+
+	weaponLabel.Size =
+		UDim2.new(1,0,0,20)
+
+	weaponLabel.Position =
+		UDim2.new(0,0,0,42)
+
+	weaponLabel.BackgroundTransparency = 1
+	weaponLabel.TextScaled = true
+	weaponLabel.Font =
+		Enum.Font.Gotham
+
+	weaponLabel.TextColor3 =
+		Color3.fromRGB(255,80,80)
+
+	weaponLabel.TextStrokeTransparency = 0
+	weaponLabel.Parent = billboard
+
+	ESPObjects[targetPlayer] = {
+		Billboard = billboard,
+		Name = nameLabel,
+		HealthBG = healthBG,
+		HealthBar = healthBar,
+		Weapon = weaponLabel,
+		Humanoid = humanoid
+	}
+end
+
+-- REMOVE UI
+local function removePlayerInfo(targetPlayer)
+	local info = ESPObjects[targetPlayer]
+
+	if info then
+		if info.Billboard then
+			info.Billboard:Destroy()
+		end
+
+		ESPObjects[targetPlayer] = nil
+	end
+end
+
+-- UPDATE LOOP
+RunService.RenderStepped:Connect(function()
+
+	for _, target in ipairs(
+		Players:GetPlayers()
+	) do
+
+		if isEnemy(target)
+		and target.Character
+		and target.Character:FindFirstChild("Head")
+		and target.Character:FindFirstChild("Humanoid") then
+
+			if not ESPObjects[target] then
+				createPlayerInfo(target)
+			end
+
+			local info =
+				ESPObjects[target]
+
+			if info then
+				info.Name.Visible =
+					Settings.NameESP
+
+				info.HealthBG.Visible =
+					Settings.HealthESP
+
+				info.Weapon.Visible =
+					Settings.WeaponESP
+
+				-- Health update
+				local humanoid =
+					info.Humanoid
+
+				if humanoid then
+					local hp =
+						math.clamp(
+							humanoid.Health /
+							humanoid.MaxHealth,
+							0,
+							1
+						)
+
+					info.HealthBar.Size =
+						UDim2.new(
+							hp,0,1,0
+						)
+				end
+
+				-- Weapon update
+				info.Weapon.Text =
+					getWeapon(
+						target.Character
+					)
+			end
+
+		else
+			removePlayerInfo(target)
+		end
+	end
+end)
+
+-- CLEANUP
+Players.PlayerRemoving:Connect(function(p)
+	removePlayerInfo(p)
+end)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+-- SETTINGS
+local AIM_RADIUS = 120
+local AIM_STRENGTH = 0.06
+local MAX_DISTANCE = 140
+
+-- Mobile only
+local function isMobile()
+	return UserInputService.TouchEnabled
+		and not UserInputService.KeyboardEnabled
+end
+
+-- Find closest enemy near crosshair
+local function getClosestTarget()
+	local closestTarget = nil
+	local closestDistance = math.huge
+
+	for _, target in ipairs(Players:GetPlayers()) do
+		if isEnemy(target)
+		and target.Character
+		and target.Character:FindFirstChild("Head")
+		and target.Character:FindFirstChild("Humanoid") then
+
+			local humanoid =
+				target.Character.Humanoid
+
+			if humanoid.Health > 0 then
+				local head =
+					target.Character.Head
+
+				local screenPos, visible =
+					camera:WorldToViewportPoint(
+						head.Position
+					)
+
+				if visible then
+					local center =
+						Vector2.new(
+							camera.ViewportSize.X / 2,
+							camera.ViewportSize.Y / 2
+						)
+
+					local screenDistance =
+						(Vector2.new(
+							screenPos.X,
+							screenPos.Y
+						) - center).Magnitude
+
+					local worldDistance =
+						(head.Position -
+						camera.CFrame.Position)
+						.Magnitude
+
+					if screenDistance < AIM_RADIUS
+					and worldDistance < MAX_DISTANCE
+					and screenDistance < closestDistance then
+
+						closestDistance =
+							screenDistance
+
+						closestTarget = head
+					end
+				end
+			end
+		end
+	end
+
+	return closestTarget
+end
+
+-- Soft mobile aim assist
+RunService.RenderStepped:Connect(function()
+
+	-- Only mobile
+	if not isMobile() then
+		return
+	end
+
+	-- No assist in lobby
+	if not isInMatch(player) then
+		return
+	end
+
+	local target = getClosestTarget()
+
+	if target then
+		local currentCFrame =
+			camera.CFrame
+
+		local targetCFrame =
+			CFrame.lookAt(
+				currentCFrame.Position,
+				target.Position
+			)
+
+		-- Gentle pull only
+		camera.CFrame =
+			currentCFrame:Lerp(
+				targetCFrame,
+				AIM_STRENGTH
+			)
+	end
+end)
